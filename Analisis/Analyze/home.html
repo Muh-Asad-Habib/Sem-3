@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="id">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>DataAnalyzer — Insight Bisnis Instan</title>
+
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body data-theme="light">
+
+<header>
+    <h1>Data Analyzer</h1>
+    <button id="mobile-menu-btn"><i data-lucide="menu"></i></button>
+
+    <nav>
+        <a href="home.html" class="active">Home</a>
+        <a href="analysis.html">Analisis</a>
+        <a href="history.html">History</a>
+        <a id="nav-auth" href="login.html">Login</a>
+
+        <button id="theme-toggle" style="background:none; border:none; cursor:pointer;">
+            <i data-lucide="sun" class="sun"></i>
+            <i data-lucide="moon" class="moon" style="display:none; color:white;"></i>
+        </button>
+    </nav>
+</header>
+
+<main>
+    <section class="hero-section">
+        <h1 class="hero-title">Ubah Data Penjualan Menjadi <br><span>Keputusan Cerdas</span></h1>
+        <p class="hero-desc">
+            Platform analisis data otomatis untuk file Excel & CSV Anda.
+            Dapatkan visualisasi tren, laporan per kasir, dan insight produk terlaris dalam hitungan detik.
+        </p>
+        <div class="cta-group" style="display:flex; gap:15px; justify-content:center;">
+            <a id="btn-start-analysis" href="#" class="btn-cta btn-primary">
+                <i data-lucide="rocket"></i> Mulai Analisis Sekarang
+            </a>
+        </div>
+    </section>
+
+    <section id="features" class="features-grid">
+        <div class="feature-card">
+            <div class="feature-icon"><i data-lucide="bar-chart-2"></i></div>
+            <h3>Visualisasi Tren</h3>
+            <p>Grafik interaktif yang menunjukkan performa penjualan bulanan dan tahunan secara otomatis.</p>
+        </div>
+
+        <div class="feature-card">
+            <div class="feature-icon"><i data-lucide="users"></i></div>
+            <h3>Performa Kasir</h3>
+            <p>Pantau kinerja tim Anda. Lihat siapa yang mencatatkan transaksi terbanyak dan penjualan tertinggi.</p>
+        </div>
+
+        <div class="feature-card">
+            <div class="feature-icon"><i data-lucide="package"></i></div>
+            <h3>Analisis Produk</h3>
+            <p>Temukan produk terlaris (Best Seller) dan kategori yang paling diminati pelanggan.</p>
+        </div>
+    </section>
+</main>
+
+<script src="script.js" defer></script>
+</body>
+</html>

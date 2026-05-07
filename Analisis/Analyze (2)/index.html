@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Analisis CSV</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* Menggunakan CSS Variables untuk palet warna yang mudah diubah */
+        :root {
+            --primary-color: #4a6cf7;
+            --secondary-color: #13c296;
+            --background-color: #f4f7ff;
+            --text-color: #3e4765;
+            --card-bg: #ffffff;
+            --border-color: #e9eef8;
+            --shadow-color: rgba(74, 108, 247, 0.1);
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--background-color);
+            color: var(--text-color);
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start; /* Ubah ke flex-start agar bisa scroll */
+            min-height: 100vh;
+            padding: 40px 20px;
+            box-sizing: border-box;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 900px;
+            background: var(--card-bg);
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 15px 40px var(--shadow-color);
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        h1 {
+            color: var(--text-color);
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+        h1 span {
+            color: var(--primary-color);
+            font-weight: 700;
+        }
+
+        #upload-area {
+            border: 2px dashed var(--border-color);
+            border-radius: 15px;
+            padding: 40px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background-color: #fafbff;
+        }
+        #upload-area.dragover {
+            border-color: var(--primary-color);
+            background-color: #f0f3fe;
+            transform: scale(1.02);
+        }
+        #upload-area p {
+            margin: 10px 0 0 0;
+            font-size: 1.1em;
+            color: #7a829a;
+        }
+        #upload-icon {
+            width: 60px;
+            height: 60px;
+            color: var(--primary-color);
+            margin-bottom: 15px;
+            transition: all 0.3s ease;
+        }
+        #upload-area:hover #upload-icon {
+            transform: translateY(-5px);
+        }
+
+        #file-input {
+            display: none;
+        }
+
+        #status {
+            margin-top: 25px;
+            font-weight: 500;
+            min-height: 50px; /* Beri ruang agar layout tidak bergeser */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .status-error { color: #e74c3c; }
+
+        /* Animasi Spinner Baru */
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid var(--border-color);
+            border-top-color: var(--primary-color);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        #hasil-area {
+            opacity: 0; /* Awalnya transparan */
+            max-height: 0; /* Awalnya tidak punya tinggi */
+            overflow: hidden;
+            text-align: left;
+            margin-top: 30px;
+            transition: opacity 0.5s ease, max-height 0.8s ease; /* Transisi halus */
+        }
+        #hasil-area.visible {
+            opacity: 1;
+            max-height: 2000px; /* Beri nilai tinggi yang cukup besar */
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .summary-card {
+            background: #f9fafb;
+            border: 1px solid var(--border-color);
+            padding: 25px;
+            border-radius: 12px;
+        }
+        .summary-card h2 {
+            margin: 0 0 10px 0;
+            font-size: 1.1em;
+            color: #555;
+            font-weight: 500;
+        }
+        .summary-card .value {
+            font-size: 2.2em;
+            font-weight: 700;
+        }
+        #total-penjualan { color: var(--secondary-color); }
+        #nama-file { color: var(--primary-color); word-break: break-all; }
+
+        .terbilang {
+            margin-top: 8px;
+            font-size: 0.9em;
+            font-style: italic;
+            color: #7a829a;
+            font-weight: 500;
+        }
+
+        .charts-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr; /* Grafik batang lebih besar */
+            gap: 30px;
+            align-items: center;
+        }
+
+        /* Responsif untuk layar kecil */
+        @media (max-width: 768px) {
+            body { padding: 20px; }
+            .summary-grid, .charts-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>Analisis Penjualan</h1>
+
+    <div id="upload-area">
+        <input type="file" id="file-input" accept=".csv">
+        <svg id="upload-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" />
+        </svg>
+        <p><strong>Seret & Lepas File CSV ke Sini</strong></p>
+        <p style="font-size: 0.9em;">atau klik untuk memilih file</p>
+    </div>
+
+    <div id="status"></div>
+
+    <div id="hasil-area">
+        <div class="summary-grid">
+            <div class="summary-card">
+                <h2>Total Penjualan Keseluruhan</h2>
+                <div id="total-penjualan" class="value"></div>
+            </div>
+            <div class="summary-card">
+                <h2>File yang Dianalisis</h2>
+                <div id="nama-file" class="value" style="font-size: 1.5em;"></div>
+            </div>
+        </div>
+        <div class="charts-grid">
+            <div>
+                <h3>Penjualan per Kategori (Bar)</h3>
+                <canvas id="grafik-batang"></canvas>
+            </div>
+            <div>
+                <h3>Proporsi Kategori (Donat)</h3>
+                <canvas id="grafik-donat"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const uploadArea = document.getElementById('upload-area');
+    const fileInput = document.getElementById('file-input');
+    const statusEl = document.getElementById('status');
+    const hasilArea = document.getElementById('hasil-area');
+    const totalPenjualanEl = document.getElementById('total-penjualan');
+    const namaFileEl = document.getElementById('nama-file');
+    const grafikBatangCanvas = document.getElementById('grafik-batang');
+    const grafikDonatCanvas = document.getElementById('grafik-donat');
+    const totalPenjualanTerbilangEl = document.getElementById('total-penjualan-terbilang');
+
+    let grafikBatang, grafikDonat; // Variabel untuk menyimpan objek grafik
+
+    uploadArea.addEventListener('click', () => fileInput.click());
+    fileInput.addEventListener('change', () => {
+        const file = fileInput.files[0];
+        if (file) prosesFile(file);
+    });
+
+    ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+        uploadArea.addEventListener(eventName, (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+        }, false);
+    });
+    uploadArea.addEventListener('dragenter', () => uploadArea.classList.add('dragover'));
+    uploadArea.addEventListener('dragleave', () => uploadArea.classList.remove('dragover'));
+    uploadArea.addEventListener('drop', (e) => {
+        uploadArea.classList.remove('dragover');
+        const file = e.dataTransfer.files[0];
+        if (file) prosesFile(file);
+    });
+
+    async function prosesFile(file) {
+        if (!file.name.endsWith('.csv')) {
+            tampilkanStatus('Hanya file .csv yang diperbolehkan!', 'error');
+            return;
+        }
+
+        const formData = new FormData();
+        formData.append('fileCsv', file);
+
+        tampilkanStatus('', 'loading'); // Tampilkan spinner
+        hasilArea.classList.remove('visible'); // Sembunyikan hasil lama
+
+        try {
+            const response = await fetch('/api/upload', {
+                method: 'POST',
+                body: formData
+            });
+
+            if (!response.ok) {
+                const errorData = await response.json();
+                throw new Error(errorData.error || 'Gagal memproses file di server.');
+            }
+
+            const data = await response.json();
+            tampilkanStatus('');
+            tampilkanHasil(data);
+
+        } catch (error) {
+            console.error('Terjadi kesalahan:', error);
+            tampilkanStatus(error.message, 'error');
+        }
+    }
+
+    function tampilkanHasil(data) {
+        hasilArea.classList.add('visible'); // Tampilkan area hasil dengan animasi
+
+        const formatRupiah = (angka) => new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(angka);
+
+        totalPenjualanEl.textContent = formatRupiah(data.totalSales);
+        namaFileEl.textContent = data.fileName;
+
+        // Hancurkan grafik lama jika ada
+        if (grafikBatang) grafikBatang.destroy();
+        if (grafikDonat) grafikDonat.destroy();
+
+        const labels = Object.keys(data.salesByCategory);
+        const values = Object.values(data.salesByCategory);
+
+        // Palet warna dinamis untuk grafik
+        const backgroundColors = labels.map((_, i) => `hsl(${i * 360 / labels.length}, 70%, 60%)`);
+        const borderColors = labels.map((_, i) => `hsl(${i * 360 / labels.length}, 70%, 50%)`);
+
+        // Buat Grafik Batang (Bar Chart)
+        grafikBatang = new Chart(grafikBatangCanvas, {
+            type: 'bar',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Total Penjualan',
+                    data: values,
+                    backgroundColor: backgroundColors,
+                    borderColor: borderColors,
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                indexAxis: 'y', // Membuat bar menjadi horizontal agar mudah dibaca
+                scales: { x: { beginAtZero: true,
+                ticks: {
+                            callback: function(value, index, ticks) {
+                                // Format label di sumbu X menjadi Rupiah
+                                return formatRupiah(value);
+                            }
+                        }
+                    }
+                },
+                responsive: true,
+                plugins: { legend: { display: false },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                // Format nilai di dalam tooltip menjadi Rupiah
+                                return 'Total Penjualan: ' + formatRupiah(context.parsed.x);
+                            }
+                        }
+                    }
+                }
+            }
+        });
+
+        // Buat Grafik Donat (Doughnut Chart)
+        grafikDonat = new Chart(grafikDonatCanvas, {
+            type: 'doughnut',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Proporsi Penjualan',
+                    data: values,
+                    backgroundColor: backgroundColors,
+                    borderColor: '#fff',
+                    borderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: { legend: { position: 'top' },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                const label = context.label || '';
+                                const value = context.parsed;
+                                // Format nilai di dalam tooltip menjadi Rupiah
+                                return `${label}: ${formatRupiah(value)}`;
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+    function tampilkanStatus(pesan, tipe) {
+        if (tipe === 'loading') {
+            statusEl.innerHTML = '<div class="spinner"></div>';
+        } else {
+            statusEl.innerHTML = pesan;
+            statusEl.className = tipe === 'error' ? 'status-error' : '';
+        }
+    }
+</script>
+</body>
+</html>

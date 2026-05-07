@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="id">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Riwayat Analisis</title>
+
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body data-theme="light">
+
+<header>
+    <h1>Data Analyzer</h1>
+    <button id="mobile-menu-btn"><i data-lucide="menu"></i></button>
+
+    <nav>
+        <a href="home.html">Home</a>
+        <a href="analysis.html">Analisis</a>
+        <a href="history.html" class="active">History</a>
+        <a id="nav-auth" href="login.html">Login</a>
+
+        <button id="theme-toggle" style="background:none; border:none; cursor:pointer">
+            <i data-lucide="sun" class="sun"></i>
+            <i data-lucide="moon" class="moon" style="display:none; color:white"></i>
+        </button>
+    </nav>
+</header>
+
+<main class="container">
+    <div class="card" style="min-height:60vh">
+        <h2 style="border-bottom:1px solid var(--border-color); padding-bottom:15px; margin-top:0">
+            Riwayat Analisis
+        </h2>
+        <div id="history-list">
+        </div>
+    </div>
+</main>
+
+<script src="script.js" defer></script>
+</body>
+</html>

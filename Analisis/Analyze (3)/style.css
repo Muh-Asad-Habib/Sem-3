@@ -1,0 +1,348 @@
+/* === Variabel CSS (Tema) === */
+:root, :root[data-theme="light"] {
+    --bg-primary: #f4f7ff;
+    --bg-secondary: #ffffff;
+    --bg-upload: #fafbff;
+    --bg-upload-hover: #f0f3fe;
+    --text-primary: #3e4765;
+    --text-secondary: #7a829a;
+    --border-color: #e9eef8;
+    --shadow-color: rgba(74, 108, 247, 0.1);
+    --primary-color: #4a6cf7;
+    --secondary-color: #13c296;
+    --danger-color: #e74c3c;
+    --danger-bg: rgba(231, 76, 60, 0.1);
+    --chart-grid-color: rgba(0, 0, 0, 0.05);
+    --chart-tick-color: #666;
+    --scrollbar-bg: #f1f1f1;
+    --scrollbar-thumb: #c1c1c1;
+}
+
+:root[data-theme="dark"] {
+    --bg-primary: #121828;
+    --bg-secondary: #1f2937;
+    --bg-upload: #2a3546;
+    --bg-upload-hover: #374151;
+    --text-primary: #f9fafb;
+    --text-secondary: #9ca3af;
+    --border-color: #635d5d;
+    --shadow-color: rgba(0, 0, 0, 0.2);
+    --danger-bg: rgba(231, 76, 60, 0.2);
+    --chart-grid-color: rgba(255, 255, 255, 0.1);
+    --chart-tick-color: #ccc;
+    --scrollbar-bg: #2a3546;
+    --scrollbar-thumb: #4b5563;
+}
+
+/* === Reset & Pengaturan Dasar === */
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+    font-family: 'Poppins', sans-serif;
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    margin: 0;
+    padding: 20px;
+    transition: background-color 0.3s, color 0.3s;
+}
+
+.container {
+    width: 100%;
+    max-width: 1400px;
+    margin: 0 auto;
+}
+
+/* === Header & Tombol Tema === */
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+header h1 {
+    font-weight: 700;
+    margin: 0;
+    color: var(--primary-color);
+}
+#theme-toggle {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: 50%;
+    width: 40px;
+    height: 40px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: 0.3s;
+}
+#theme-toggle:hover { box-shadow: 0 4px 15px var(--shadow-color); }
+#theme-toggle svg { color: var(--text-primary); }
+
+/* === Tampilan Kartu (Dasar) === */
+.card {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
+    padding: 25px;
+    box-shadow: 0 10px 30px var(--shadow-color);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+.card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 20px 40px var(--shadow-color);
+}
+.card h2 {
+    margin: 0 0 20px;
+    font-size: 1.3em;
+    font-weight: 600;
+    text-align: left;
+    border-bottom: 1px solid var(--border-color);
+    padding-bottom: 10px;
+}
+
+/* === Area Upload === */
+#upload-area {
+    border: 2px dashed var(--border-color);
+    border-radius: 16px;
+    padding: 40px;
+    cursor: pointer;
+    background-color: var(--bg-upload);
+    text-align: center;
+    transition: 0.3s;
+}
+#upload-area.dragover { border-color: var(--primary-color); background-color: var(--bg-upload-hover); }
+#upload-area p { margin: 10px 0 0; font-size: 1.1em; font-weight: 500; }
+#upload-icon { color: var(--primary-color); margin-bottom: 15px; }
+#file-input { display: none; }
+
+/* === Status (Loading & Error) === */
+#status {
+    margin-top: 25px;
+    font-weight: 500;
+    min-height: 50px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+}
+.status-error {
+    color: var(--danger-color);
+    background-color: var(--danger-bg);
+    padding: 10px 20px;
+    border-radius: 8px;
+}
+.spinner {
+    width: 32px;
+    height: 32px;
+    border: 4px solid var(--border-color);
+    border-top-color: var(--primary-color);
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* === Area Hasil (KPI, Grafik, Tabel) === */
+#hasil-area {
+    opacity: 0;
+    max-height: 0;
+    overflow: hidden;
+    transition: opacity 0.5s ease, max-height 0.8s ease;
+    margin-top: 30px;
+}
+#hasil-area.visible { opacity: 1; max-height: 10000px; } /* Atur max-height ke nilai besar */
+
+@keyframes fade-in-up {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 25px;
+    margin-bottom: 25px;
+}
+.kpi-card {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding: 20px;
+    animation: fade-in-up 0.5s ease forwards;
+}
+.kpi-card .icon {
+    flex-shrink: 0;
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.kpi-card .icon.wallet { background-color: rgba(19, 194, 150, 0.1); color: var(--secondary-color); }
+.kpi-card .icon.receipt { background-color: rgba(74, 108, 247, 0.1); color: var(--primary-color); }
+.kpi-card .icon.file { background-color: rgba(156, 163, 175, 0.1); color: var(--text-secondary); }
+.kpi-card .text h3 { margin: 0; font-size: 0.9em; color: var(--text-secondary); font-weight: 500; }
+.kpi-card .text .value {
+    margin: 5px 0 0;
+    font-size: 1.8em;
+    font-weight: 700;
+    color: var(--text-primary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+#nama-file { font-size: 1.2em; word-break: break-all; }
+
+.chart-card { animation: fade-in-up 0.7s ease forwards; }
+.chart-container {
+    position: relative;
+    height: 350px;
+    width: 100%;
+}
+
+/* === Tata Letak Tabel Ringkasan === */
+.summary-grid {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center; /* Menengahkan kartu jika tidak pas (misal 5 kartu) */
+    gap: 25px;
+    margin-bottom: 25px;
+}
+.summary-card {
+    flex-basis: 380px; /* Lebar minimum */
+    flex-grow: 1;
+    max-width: 450px; /* Lebar maksimum */
+    animation: fade-in-up 0.7s ease forwards;
+}
+
+/* === Tampilan Tabel & Scrollbar Kustom === */
+.table-wrapper {
+    max-height: 400px;
+    overflow-y: auto;
+    overflow-x: hidden;
+}
+/* Kustomisasi scrollbar (Chrome/Safari) */
+.table-wrapper::-webkit-scrollbar,
+#detail-container::-webkit-scrollbar {
+    width: 8px;
+}
+.table-wrapper::-webkit-scrollbar-track,
+#detail-container::-webkit-scrollbar-track {
+    background: var(--scrollbar-bg);
+    border-radius: 10px;
+}
+.table-wrapper::-webkit-scrollbar-thumb,
+#detail-container::-webkit-scrollbar-thumb {
+    background: var(--scrollbar-thumb);
+    border-radius: 10px;
+}
+.table-wrapper::-webkit-scrollbar-thumb:hover,
+#detail-container::-webkit-scrollbar-thumb:hover {
+    background: #999;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 10px;
+    table-layout: fixed; /* Mencegah kolom melebar */
+}
+th, td {
+    padding: 12px 10px;
+    border-bottom: 1px solid var(--border-color);
+    font-size: 0.95em;
+    word-break: break-word;
+}
+tr:nth-child(even) { background-color: var(--bg-upload); }
+tr:last-child td { border-bottom: none; }
+/* Perataan kolom */
+th:nth-child(1), td:nth-child(1) { width: 40%; text-align: left; padding-left: 15px; }
+th:nth-child(2), td:nth-child(2) { width: 25%; text-align: center; }
+th:nth-child(3), td:nth-child(3) { width: 35%; text-align: right; padding-right: 15px; }
+
+/* === Elemen <details> untuk Tabel === */
+details { margin-top: 10px; }
+details[open] { background: transparent; }
+summary {
+    font-weight: 600;
+    cursor: pointer;
+    outline: none;
+    color: var(--text-primary);
+    list-style: none; /* Hapus panah default */
+    display: flex;
+    align-items: center;
+    margin-bottom: 10px;
+}
+summary::-webkit-details-marker { display: none; }
+summary::marker { display: none; }
+/* Ikon panah kustom */
+summary::before {
+    content: '';
+    display: inline-block;
+    width: 16px;
+    height: 16px;
+    margin-right: 10px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%237a829a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='9 18 15 12 9 6'%3E%3C/polyline%3E%3C/svg%3E");
+    background-size: contain;
+    transition: transform 0.2s;
+}
+details[open] > summary::before {
+    transform: rotate(90deg); /* Panah ke bawah saat terbuka */
+}
+summary:hover { color: var(--primary-color); }
+summary:hover::before {
+    /* Ganti warna ikon saat hover */
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%234a6cf7' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='9 18 15 12 9 6'%3E%3C/polyline%3E%3C/svg%3E");
+}
+
+/* === Kartu Detail (Drill-Down) === */
+.detail-card {
+    margin-top: 25px;
+    animation: fade-in-up 0.9s ease forwards;
+}
+.detail-card label { font-weight: 500; }
+.detail-card h3 {
+    font-weight:600;
+    font-size:1em;
+    margin:15px 0 5px;
+    text-align:left;
+}
+#detail-container {
+    margin-top:20px;
+    max-height: 500px;
+    overflow-y: auto;
+    overflow-x: hidden;
+}
+
+/* Kontrol untuk Grafik Detail Interaktif */
+.detail-controls {
+    display: flex;
+    gap: 15px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+}
+.detail-controls .control-group {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    flex: 1; /* Agar dropdown memenuhi ruang */
+}
+#detail-select-nama-container {
+    display: none; /* Awalnya tersembunyi */
+}
+.detail-controls label {
+    font-weight: 500;
+    font-size: 0.9em;
+    color: var(--text-secondary);
+}
+.detail-controls select,
+.detail-card select#detail-select {
+    padding: 10px;
+    border-radius: 8px;
+    border: 1px solid var(--border-color);
+    background: var(--bg-secondary);
+    color: var(--text-primary);
+    font-family: 'Poppins', sans-serif;
+    font-size: 1em;
+}

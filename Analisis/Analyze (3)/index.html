@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dasbor Analisis Penjualan</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+
+    <link rel="stylesheet" href="style.css">
+
+</head>
+<body data-theme="light"> <div class="container">
+
+    <header>
+        <h1>Dasbor Analisis Penjualan</h1>
+        <button id="theme-toggle" title="Toggle theme">
+            <svg class="sun" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
+            <svg class="moon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+        </button>
+    </header>
+
+    <main>
+        <div class="card">
+            <div id="upload-area">
+                <input type="file" id="file-input" accept=".csv, .xlsx, .xls">
+                <i id="upload-icon" data-lucide="upload-cloud" style="width: 60px; height: 60px;"></i>
+                <p><strong>Seret & Lepas File Excel/CSV Anda ke Sini</strong></p>
+                <p style="font-size: 0.9em; color: var(--text-secondary);">atau klik untuk memilih file</p>
+            </div>
+        </div>
+
+        <div id="status"></div>
+
+        <div id="hasil-area">
+
+            <div class="kpi-grid">
+                <div class="card kpi-card">
+                    <div class="icon wallet"><i data-lucide="wallet"></i></div>
+                    <div class="text">
+                        <h3>Total Penjualan</h3>
+                        <p class="value" id="total-penjualan"></p>
+                    </div>
+                </div>
+                <div class="card kpi-card">
+                    <div class="icon receipt"><i data-lucide="receipt"></i></div>
+                    <div class="text">
+                        <h3>Total Transaksi</h3>
+                        <p class="value" id="total-transaksi"></p>
+                    </div>
+                </div>
+                <div class="card kpi-card">
+                    <div class="icon file"><i data-lucide="file-text"></i></div>
+                    <div class="text">
+                        <h3>File Dianalisis</h3>
+                        <p class="value" id="nama-file"></p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card chart-card" style="margin-bottom: 25px;">
+                <h2>Tren Penjualan Bulanan</h2>
+                <div class="chart-container">
+                    <canvas id="salesTrendChart"></canvas>
+                </div>
+            </div>
+
+            <div class="summary-grid">
+                <div class="card summary-card">
+                    <div id="by-category-container"></div>
+                </div>
+                <div class="card summary-card">
+                    <div id="by-cashier-container"></div>
+                </div>
+                <div class="card summary-card">
+                    <div id="by-item-container"></div>
+                </div>
+                <div class="card summary-card">
+                    <div id="by-month-container"></div>
+                </div>
+                <div class="card summary-card">
+                    <div id="by-year-container"></div>
+                </div>
+            </div>
+
+            <div class="card detail-card">
+                <h2>Detail Berdasarkan Pilihan (Tabel)</h2>
+                <label for="detail-select"><strong>Pilih Kategori Detail:</strong></label>
+                <select id="detail-select">
+                    <option value="">-- Pilih --</option>
+                    <option value="byCashier">Kasir</option>
+                    <option value="byCategory">Kategori Barang</option>
+                    <option value="byItem">Barang</option>
+                </select>
+                <div id="detail-container" class="table-wrapper"></div>
+            </div>
+
+            <div class="card detail-card" style="margin-top: 25px; animation: fade-in-up 1.1s ease forwards;">
+                <h2>Analisis Detail Interaktif (Grafik)</h2>
+                <div class="detail-controls">
+                    <div class="control-group">
+                        <label for="detail-select-jenis">1. Pilih Jenis Analisis</label>
+                        <select id="detail-select-jenis">
+                            <option value="">-- Pilih Jenis --</option>
+                            <option value="byCashier">Kasir</option>
+                            <option value="byCategory">Kategori Barang</option>
+                            <option value="byItem">Barang</option>
+                        </select>
+                    </div>
+                    <div class="control-group" id="detail-select-nama-container">
+                        <label for="detail-select-nama">2. Pilih Nama</label>
+                        <select id="detail-select-nama">
+                            <option value="">-- Pilih Nama --</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="chart-container" id="detail-chart-container" style="height: 350px;">
+                    <canvas id="detailChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<script src="script.js" defer></script>
+
+</body>
+</html>
